@@ -1,0 +1,11 @@
+{
+  "input_dim": 152,
+  "hidden_dims": [
+    128,
+    64,
+    32
+  ],
+  "activation": "relu",
+  "dropout": 0.0,
+  "representation": "histogram"
+}

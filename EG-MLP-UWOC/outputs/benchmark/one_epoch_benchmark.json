@@ -1,0 +1,198 @@
+{
+  "scope": "one-epoch timing benchmark, synthetic EG data only; no target CSVs",
+  "n_train": 4000,
+  "n_val": 1000,
+  "n_test": 500,
+  "torch_threads": 4,
+  "machine": "arm64",
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:11:29) [Clang 20.1.8 ]",
+    "platform": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+    "timestamp_utc": "2026-12-07T21:34:31.061918+00:00",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "per_record_generation": {
+    "15000": {
+      "sample_ms": 0.4614486004963207,
+      "features_histogram_ms": 0.6351792665858133,
+      "features_histogram_plus_stats_ms": 1.5511152329660642,
+      "features_quantiles_plus_stats_ms": 1.6850361663576525
+    },
+    "70000": {
+      "sample_ms": 2.24254299828317,
+      "features_histogram_ms": 2.9936333987279795,
+      "features_histogram_plus_stats_ms": 6.200113764498383,
+      "features_quantiles_plus_stats_ms": 6.664462432672735
+    },
+    "100000": {
+      "sample_ms": 2.778731833677739,
+      "features_histogram_ms": 3.940815267075474,
+      "features_histogram_plus_stats_ms": 7.604372165224049,
+      "features_quantiles_plus_stats_ms": 8.076651401643176
+    }
+  },
+  "micro_generation_wall_s": 1.3458593329996802,
+  "library_generation_s": {
+    "train": 37.54860458399344,
+    "validation": 17.494496333005372,
+    "test": 9.599605624985998
+  },
+  "library_generation_s_per_record": 0.011753219371269965,
+  "library_all_finite": {
+    "train": true,
+    "validation": true,
+    "test": true
+  },
+  "one_epoch_runs": [
+    {
+      "representation": "histogram",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.22682525000709575,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 3.774758283725532e-15,
+      "inference_ms_per_record_median": 0.086061998445075
+    },
+    {
+      "representation": "histogram",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.03487108400440775,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.881784197001252e-16,
+      "inference_ms_per_record_median": 0.08139599958667532
+    },
+    {
+      "representation": "histogram",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.5485130839952035,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 6.439293542825908e-15,
+      "inference_ms_per_record_median": 0.08024999260669574
+    },
+    {
+      "representation": "histogram",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.2700672909995774,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 1.1102230246251565e-15,
+      "inference_ms_per_record_median": 0.08024999988265336
+    },
+    {
+      "representation": "histogram_plus_stats",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.10081104200799018,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.659739592076221e-15,
+      "inference_ms_per_record_median": 0.08527099998900667
+    },
+    {
+      "representation": "histogram_plus_stats",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.03597129198897164,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.881784197001252e-16,
+      "inference_ms_per_record_median": 0.08422899554716423
+    },
+    {
+      "representation": "histogram_plus_stats",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.4815902090049349,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 5.995204332975845e-15,
+      "inference_ms_per_record_median": 0.07133348844945431
+    },
+    {
+      "representation": "histogram_plus_stats",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.19630770799994934,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.881784197001252e-16,
+      "inference_ms_per_record_median": 0.07462499343091622
+    },
+    {
+      "representation": "quantiles_plus_stats",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.04402595799183473,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 1.6209256159527285e-14,
+      "inference_ms_per_record_median": 0.06933350232429802
+    },
+    {
+      "representation": "quantiles_plus_stats",
+      "loss": "param",
+      "gamma": null,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.017518499997095205,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.881784197001252e-16,
+      "inference_ms_per_record_median": 0.07756250124657527
+    },
+    {
+      "representation": "quantiles_plus_stats",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 64,
+      "epoch_plus_val_s": 0.5472641250089509,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 1.5765166949677223e-14,
+      "inference_ms_per_record_median": 0.07472899596905336
+    },
+    {
+      "representation": "quantiles_plus_stats",
+      "loss": "hybrid",
+      "gamma": 0.001,
+      "batch_size": 256,
+      "epoch_plus_val_s": 0.3298139170074137,
+      "train_loss_finite": true,
+      "outputs_finite": true,
+      "max_unit_mean_error": 8.881784197001252e-16,
+      "inference_ms_per_record_median": 0.07289599307114258
+    }
+  ],
+  "checkpoint_roundtrip": {
+    "save_load_s": 0.08406500000273809,
+    "max_abs_diff": 0.0
+  },
+  "extrapolation": {
+    "assumption": "time per epoch linear in n_train; generation linear in records; epochs between 30 and max_epochs",
+    "full_library_records": 76000,
+    "library_generation_s_est": 893.2446722165173,
+    "avg_epoch_s_at_full_n_train_est": 3.541974325016781,
+    "approach_A_training_runs": 63,
+    "approach_A_total_hours_if_30_epochs": 1.85953652063381,
+    "approach_A_total_hours_if_max_epochs": 18.595365206338098
+  },
+  "peak_rss_MB": 284.625
+}

@@ -1,0 +1,184 @@
+# ============================================================================
+# EG-MLP-UWOC SMOKE configuration: tiny sizes to check the pipeline runs end to end.
+# Results from this config are meaningless and must not be reported.
+# All relative paths are resolved against the project root (folder containing
+# this configs/ directory). Edit values here instead of in the code.
+# ============================================================================
+
+[project]
+name = "EG-MLP-UWOC"
+global_seed = 20261208
+output_root = "outputs_smoke"            # every pipeline stage writes below this folder
+device = "cpu"                     # "cpu" or "cuda"
+dtype = "float64"                  # float64 recommended: alpha up to ~1e4 (see README)
+
+# ---------------------------------------------------------------------------
+# Target channel data (SIMULATED Monte-Carlo data, not raw measurements)
+# ---------------------------------------------------------------------------
+[data]
+raw_dir = "data/raw"
+manifest = "data/raw/generation_manifest.json"
+file_pattern = "{water}_BL{bl}.csv"      # e.g. salty_BL2.4.csv
+intensity_column = "I_norm"
+time_column = "t_s"
+water_types = ["salty", "fresh"]         # salty first, as in Table I of the paper
+bubble_levels = ["0.0", "2.4", "4.7", "7.1", "16.5"]   # L/min, kept as strings = file labels
+# Normalisation of received power: divide each record by its own sample mean so
+# that E[I] = 1 (paper, Sec. III-A). The scintillation index is scale invariant,
+# so this preserves differences in turbulence strength between conditions.
+normalize_by_mean = true
+normalization_stat_split = "train"       # mean estimated on the train block only
+
+[split]
+# Contiguous time blocks inside every condition (no shuffling across time).
+train_fraction = 0.70
+validation_fraction = 0.15
+test_fraction = 0.15
+
+# ---------------------------------------------------------------------------
+# Feature extraction (identical for synthetic training data and target data)
+# ---------------------------------------------------------------------------
+[features]
+# Representations compared as separate experiments.
+representations = ["histogram", "histogram_plus_stats", "quantiles_plus_stats"]
+# Piecewise histogram edges over normalised intensity I. A bin [0, first edge)
+# and an overflow bin [last edge, inf) are added automatically, so every
+# observation is counted. Fine linear bins around I = 1 resolve the very narrow
+# Gamma lobe of weak turbulence (scintillation index ~2e-4 -> std ~0.015).
+hist_log_low = { start = 1e-4, stop = 0.5, bins = 30 }    # log-spaced
+hist_lin_mid = { start = 0.5, stop = 1.5, bins = 100 }    # linear, width 0.01
+hist_log_high = { start = 1.5, stop = 12.0, bins = 20 }   # log-spaced
+histogram_transform = "sqrt"          # "none" or "sqrt" (variance-stabilising) of bin probabilities
+stats = ["mean", "variance", "std", "skewness", "kurtosis", "scintillation_index"]
+log_transform_scale_stats = true      # use ln(variance), ln(std), ln(SI): they span 4 decades
+quantile_levels = 99                  # 1%..99% quantiles of ln(I) for "quantiles_plus_stats"
+
+# ---------------------------------------------------------------------------
+# Synthetic EG training library (Approach A labels come ONLY from here)
+# ---------------------------------------------------------------------------
+[synthetic]
+seed = 1101
+n_train = 600
+n_validation = 150
+n_test = 150                          # synthetic hold-out for parameter-recovery accuracy
+# Sample size of each synthetic record, drawn uniformly from this list. It should
+# match the size of the target block the amortised MLP reads its features from:
+# train block = 70000, test block = 15000, full record = 100000.
+sample_sizes = [15000]
+normalize_by_sample_mean = true        # same normalisation as the target data
+n_workers = 1
+chunk_size = 200
+
+# Prior over the (w, q, c) parameterisation. Ranges chosen to contain every
+# Table I EM estimate of the paper with margin:
+#   paper w     : 8.2e-17 ... 0.574   (BL = 0 rows give w ~ 1e-18 / 1e-16)
+#   paper alpha : 5.65 ... 4273       -> c = 1/alpha : 2.3e-4 ... 0.18
+#   paper beta  : 2.3e-4 ... 0.371
+#   paper q=w*lambda : ~1e-18 ... 0.27
+[synthetic.prior]
+# w: mixture of log-uniform (near-zero exponential share) and uniform components
+w_small_fraction = 0.2
+w_small_log10_range = [-20.0, -2.0]
+w_uniform_range = [0.01, 0.95]
+# lambda is drawn log-uniform, then q = w * lambda; draws with q >= q_max are re-drawn
+lambda_log10_range = [-1.7, 0.7]        # 0.02 ... 5
+q_max = 0.98
+# alpha is drawn log-uniform (c = 1/alpha); covers 0.3 ... 3e4
+alpha_log10_range = [-0.5, 4.5]
+
+# ---------------------------------------------------------------------------
+# MLP (shared by Approach A and Approach B)
+# ---------------------------------------------------------------------------
+[model]
+hidden_dims = [128, 64, 32]
+activation = "relu"
+dropout = 0.0
+# The final layer bias is initialised to the training-target latent mean.
+init_output_bias_from_targets = true
+
+# ---------------------------------------------------------------------------
+# Approach A: amortised supervised MLP (trained on synthetic EG only)
+# ---------------------------------------------------------------------------
+[train_amortized]
+learning_rates = [1e-3]
+batch_sizes = [64]
+max_epochs = 5
+patience = 3
+weight_decay = 0.0
+lr_scheduler = "plateau"               # "plateau" or "none"
+seeds = [11]                   # independent seeds for stability analysis
+# Losses compared as separate experiments:
+#   "param"  : normalised latent-parameter MSE (scales from training data only)
+#   "hybrid" : param + gamma * PDF reconstruction MSE on a fixed grid
+losses = ["param", "hybrid"]
+pdf_loss_gammas = [1e-3]        # candidate gamma values (selected on validation)
+grad_clip_norm = 10.0
+# How the final (features, loss, gamma, lr, batch) variant is chosen:
+#   "synthetic_val"  : lowest synthetic-validation loss (never sees target data)
+#   "target_val_nll" : lowest EG negative log-likelihood on the target VALIDATION
+#                      blocks (target test blocks are never used for selection)
+variant_selection = "target_val_nll"
+
+[pdf_loss]
+# Evaluation grid for L_PDF. Union of grids so that narrow Gamma lobes are sampled.
+grid_log = { start = 1e-3, stop = 0.5, points = 60 }
+grid_mid = { start = 0.5, stop = 1.6, points = 400 }
+grid_high = { start = 1.6, stop = 10.0, points = 60 }
+
+# ---------------------------------------------------------------------------
+# Approach B: self-supervised likelihood optimisation (no parameter labels)
+# ---------------------------------------------------------------------------
+[train_selfsup]
+# One model per channel condition; input = that condition's train-block features.
+init = "amortized"                     # "amortized" (start from Approach A) or "scratch"
+learning_rate = 1e-3
+max_steps = 50
+eval_every = 25
+patience_evals = 20                    # early stopping on validation-block NLL
+samples_per_step = 0                   # 0 = full train block each step, else minibatch size
+seeds = [11]
+
+# ---------------------------------------------------------------------------
+# EM baseline (paper Sec. III-B, Algorithm 1)
+# ---------------------------------------------------------------------------
+[em]
+max_iter = 200
+tol = 1e-8                             # Eq. (13) stopping rule, on the relative parameter change
+alpha_update = "paper_single_newton"   # "paper_single_newton" (Eq. 11) or "full_newton"
+# Initial values (w, lambda, alpha); beta is set from E[I] = 1 as in the paper.
+# Several starts are run and the highest log-likelihood solution is kept.
+inits = [[0.2, 0.5, 100.0], [0.5, 0.3, 10.0], [0.05, 1.0, 1000.0], [0.3, 0.2, 2.0]]
+fit_split = "train"                    # data block EM is fitted on (same as the MLPs)
+
+# ---------------------------------------------------------------------------
+# Parameter estimation protocol (identical for MLP-A, MLP-B and EM)
+# ---------------------------------------------------------------------------
+[estimation]
+# Every estimator estimates theta from this block of each condition ...
+estimate_from_split = "train"
+# ... and Table I metrics are computed on [evaluation].eval_split (default "test").
+# Optional paper-style mode (estimate and evaluate on the same full record) is
+# run additionally when [evaluation].also_evaluate_full_record = true.
+
+# ---------------------------------------------------------------------------
+# Evaluation (paper definitions)
+# ---------------------------------------------------------------------------
+[evaluation]
+eval_split = "test"                    # block on which Table I metrics are computed
+also_evaluate_full_record = true       # additionally report metrics on all 100000 samples (labelled)
+# Eq. (16) MSE: empirical CDF convention F_e(I_(i)) = i / N at the sorted samples.
+ecdf_convention = "i_over_n"           # "i_over_n" or "mid" ((i-0.5)/N)
+# Eq. (17) R^2: the paper does not state the number of bins M. Default and sensitivity values:
+r2_bins = 50
+r2_bins_sensitivity = [20, 30, 50, 100]
+r2_bin_range = "data_minmax"           # equal-width bins over [min(I), max(I)] of the evaluated block
+r2_predicted_value = "pdf_at_center"   # paper: predicted density at the bin's irradiance level
+                                       # (alternative also reported: "bin_average" = CDF difference / width)
+pdf_integral_tolerance = 1e-6
+unit_mean_tolerance = 1e-6
+
+[plots]
+histogram_bins = 50                    # same rule for every condition (same as r2_bins by default)
+dpi = 300
+formats = ["png", "pdf"]
+overlay_em = false                     # main figures: MLP only (paper style); set true for MLP+EM overlay

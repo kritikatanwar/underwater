@@ -1,0 +1,133 @@
+{
+  "dataset_type": "synthetic mechanistic bubble-obstruction Monte Carlo",
+  "samples_per_condition": 100000,
+  "sample_rate_Hz": 100.0,
+  "generation_method": "Poisson bubble obstruction over Gaussian beam, calibrated to paper scintillation index, plus multiplicative Gamma turbulence",
+  "assumptions": [
+    "Beam width, bubble radius mapping, bubble transmissivity, and scattered-light floor follow the supplied generation method's assumptions.",
+    "Salty-water attenuation is assumed because the paper does not specify it.",
+    "Generated records are synthetic and are not raw experimental measurements."
+  ],
+  "conditions": [
+    {
+      "water_type": "fresh",
+      "bubble_flow_L_min": 0.0,
+      "seed": 500,
+      "csv_file": "fresh_BL0.0.csv",
+      "target_scintillation_index": 0.00036039,
+      "synthetic_scintillation_index": 0.0003617305222641373,
+      "bubble_density_per_mm2": 0.0,
+      "mean_bubble_radius_mm": 0.0,
+      "lobe_cv2": 0.0,
+      "attenuation_per_m": 0.071
+    },
+    {
+      "water_type": "fresh",
+      "bubble_flow_L_min": 2.4,
+      "seed": 501,
+      "csv_file": "fresh_BL2.4.csv",
+      "target_scintillation_index": 0.0798,
+      "synthetic_scintillation_index": 0.08115467260266557,
+      "bubble_density_per_mm2": 0.016143421988062144,
+      "mean_bubble_radius_mm": 1.36,
+      "lobe_cv2": 0.0,
+      "attenuation_per_m": 0.071
+    },
+    {
+      "water_type": "fresh",
+      "bubble_flow_L_min": 4.7,
+      "seed": 502,
+      "csv_file": "fresh_BL4.7.csv",
+      "target_scintillation_index": 0.1058,
+      "synthetic_scintillation_index": 0.11060555700194044,
+      "bubble_density_per_mm2": 0.01698974967592029,
+      "mean_bubble_radius_mm": 1.5,
+      "lobe_cv2": 0.00013640566794177554,
+      "attenuation_per_m": 0.071
+    },
+    {
+      "water_type": "fresh",
+      "bubble_flow_L_min": 7.1,
+      "seed": 503,
+      "csv_file": "fresh_BL7.1.csv",
+      "target_scintillation_index": 0.2963,
+      "synthetic_scintillation_index": 0.29466866215578863,
+      "bubble_density_per_mm2": 0.022915996968711227,
+      "mean_bubble_radius_mm": 1.95,
+      "lobe_cv2": 5.71291014988936e-05,
+      "attenuation_per_m": 0.071
+    },
+    {
+      "water_type": "fresh",
+      "bubble_flow_L_min": 16.5,
+      "seed": 504,
+      "csv_file": "fresh_BL16.5.csv",
+      "target_scintillation_index": 1.103,
+      "synthetic_scintillation_index": 1.1033438085484266,
+      "bubble_density_per_mm2": 0.0215771098408774,
+      "mean_bubble_radius_mm": 2.99,
+      "lobe_cv2": 0.14753578688382757,
+      "attenuation_per_m": 0.071
+    },
+    {
+      "water_type": "salty",
+      "bubble_flow_L_min": 0.0,
+      "seed": 1500,
+      "csv_file": "salty_BL0.0.csv",
+      "target_scintillation_index": 0.00023407,
+      "synthetic_scintillation_index": 0.00023375522163753806,
+      "bubble_density_per_mm2": 0.0,
+      "mean_bubble_radius_mm": 0.0,
+      "lobe_cv2": 0.0,
+      "attenuation_per_m": 0.085
+    },
+    {
+      "water_type": "salty",
+      "bubble_flow_L_min": 2.4,
+      "seed": 1501,
+      "csv_file": "salty_BL2.4.csv",
+      "target_scintillation_index": 0.0821,
+      "synthetic_scintillation_index": 0.08276821417160278,
+      "bubble_density_per_mm2": 0.016361891601894312,
+      "mean_bubble_radius_mm": 1.36,
+      "lobe_cv2": 0.00040864482743106887,
+      "attenuation_per_m": 0.085
+    },
+    {
+      "water_type": "salty",
+      "bubble_flow_L_min": 4.7,
+      "seed": 1502,
+      "csv_file": "salty_BL4.7.csv",
+      "target_scintillation_index": 0.1216,
+      "synthetic_scintillation_index": 0.12380778241793933,
+      "bubble_density_per_mm2": 0.018861594216949846,
+      "mean_bubble_radius_mm": 1.5,
+      "lobe_cv2": 0.0017579995710376988,
+      "attenuation_per_m": 0.085
+    },
+    {
+      "water_type": "salty",
+      "bubble_flow_L_min": 7.1,
+      "seed": 1503,
+      "csv_file": "salty_BL7.1.csv",
+      "target_scintillation_index": 0.2917,
+      "synthetic_scintillation_index": 0.29063427398624553,
+      "bubble_density_per_mm2": 0.02284919772968007,
+      "mean_bubble_radius_mm": 1.95,
+      "lobe_cv2": 0.00020240156387761341,
+      "attenuation_per_m": 0.085
+    },
+    {
+      "water_type": "salty",
+      "bubble_flow_L_min": 16.5,
+      "seed": 1504,
+      "csv_file": "salty_BL16.5.csv",
+      "target_scintillation_index": 1.1847,
+      "synthetic_scintillation_index": 1.1957402099803442,
+      "bubble_density_per_mm2": 0.022243797537486586,
+      "mean_bubble_radius_mm": 2.99,
+      "lobe_cv2": 0.1766162262242462,
+      "attenuation_per_m": 0.085
+    }
+  ]
+}

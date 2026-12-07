@@ -1,0 +1,10 @@
+# Python virtual environment (recreate with: pip install -r EG-MLP-UWOC/requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+
+# macOS metadata
+.DS_Store
+
+# Base paper PDF: IEEE copy licensed to an institution; not redistributed in a public repo
+A_New_Simple_Model_for_Underwater_Wireless_Optical_Channels_in_the_Presence_of_Air_Bubbles.pdf
